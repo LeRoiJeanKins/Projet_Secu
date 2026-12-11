@@ -8,7 +8,10 @@ application:
   name: 'Vitaboost'                 # <-- NOM de la boutique (change-le ici)
   showVersionNumber: false
   showGitHubLinks: false
-  theme: 'bluegray-theme'           # thème couleur (autres: blue-theme, deepspace-theme, juicy-theme...)
+  # thème couleur - valeurs VALIDES uniquement (themes Angular Material) :
+  #   deeppurple-amber | indigo-pink | pink-bluegrey | purple-green | blue-lightblue
+  #   bluegrey-lightgreen (defaut Juice Shop) | deeporange-indigo | lime-green | neon-fire
+  theme: 'deeppurple-amber'
   # logo: 'VitaboostLogo.png'       # optionnel - voir README (fichier a fournir dans les assets)
 
 challenges:

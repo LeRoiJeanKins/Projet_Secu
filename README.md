@@ -35,6 +35,8 @@ Ses identifiants se reconstituent via l'OSINT sur SocialBox. Rien a lancer a la 
 ## Personnalisation de la boutique (pour ne pas "reprendre" le site du TP)
 - La boutique est rebrandee via `juice-shop-config/exam.yml` (charge par `NODE_ENV=exam`) :
   nom, thème couleur, flag codes affiches. Change le nom et le thème dans ce fichier.
+  Valeurs de thème valides : deeppurple-amber, indigo-pink, pink-bluegrey, purple-green,
+  blue-lightblue, bluegrey-lightgreen, deeporange-indigo, lime-green, neon-fire.
 - Logo custom (optionnel) : deposer l'image dans les assets du conteneur et pointer
   `application.logo` dessus (demande un montage supplementaire - a faire a la demande).
 - Ajouter des produits : Juice Shop exige certains produits "speciaux" pour demarrer, donc
