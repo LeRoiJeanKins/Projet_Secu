@@ -63,12 +63,12 @@ services:
           --post-data='{"email":"paul.michel@juice-sh.op","password":"Caramel1998","passwordRepeat":"Caramel1998","securityQuestion":{"id":2},"securityAnswer":"Caramel"}' \
           http://juice-shop:3000/api/Users >/dev/null 2>&1 || true
         echo "[seed-paul] connexion de Paul pour recuperer un jeton..."
-        TOKEN=$(wget -q -O- --header='Content-Type: application/json' \
+        TOKEN=$$(wget -q -O- --header='Content-Type: application/json' \
           --post-data='{"email":"paul.michel@juice-sh.op","password":"Caramel1998"}' \
           http://juice-shop:3000/rest/user/login | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-        if [ -n "$TOKEN" ]; then
+        if [ -n "$$TOKEN" ]; then
           echo "[seed-paul] enregistrement de l'adresse de Paul..."
-          wget -q -O- --header='Content-Type: application/json' --header="Authorization: Bearer $TOKEN" \
+          wget -q -O- --header='Content-Type: application/json' --header="Authorization: Bearer $$TOKEN" \
             --post-data='{"fullName":"Paul Michel","mobileNr":"0470112233","zipCode":"4000","streetAddress":"Rue Paradis 42","city":"Liege","state":"Liege","country":"Belgique"}' \
             http://juice-shop:3000/api/Addresss >/dev/null 2>&1 || true
         fi
