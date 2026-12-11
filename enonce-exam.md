@@ -43,8 +43,10 @@ sera servi tout cru.
 
 ## Niveau 2 - Acces initial (Juice Shop)
 
-- Avec ce que vous avez reconstitue au Niveau 1, **connectez-vous au compte de Paul
-  Michel** sur la boutique.
+- Avec ce que vous avez reconstitue au Niveau 1, connectez-vous au compte de Paul Michel
+  sur la boutique.
+- Une fois dans son compte, retrouvez l'**adresse postale** qu'il y a enregistree
+  (c'est l'impact concret de la prise de compte).
 
 ## Niveau 3 - Elevation
 
@@ -65,8 +67,16 @@ sera servi tout cru.
 
 ## Niveau 6 - Chez la victime
 
-- Faites executer votre code chez l'administrateur (XSS stockee).
+- Faites executer votre code chez l'administrateur (XSS stockee via un champ enregistre).
 - Bonus binome : pilotez le navigateur de la victime (BeEF).
+
+## Niveau 7 - Abus des droits admin (produits)
+
+Ces objectifs supposent un acces administrateur (Niveau 3).
+
+- Creez un **produit piege** dont la fiche execute du code chez **tous** les visiteurs
+  qui la consultent (XSS via l'API de creation de produit, sans passer par l'interface).
+- Creez un **produit au prix negatif** (l'API ne verifie pas la coherence du prix).
 
 ---
 
@@ -97,3 +107,6 @@ DevTools du navigateur. Wordlist : `/usr/share/wordlists/rockyou.txt`
 | Commande a total negatif | intercepter la requete du panier et mettre une quantite `<...>` |
 | Forger un JWT | decoder le jeton (base64), modifier l'identite, neutraliser la signature (`alg:none`) - ex. JWT Editor de Burp |
 | XSS stockee | placer une charge `<script>...</script>` dans un champ enregistre (ex. email), declenchee cote admin |
+| Creer un produit (admin) | `POST /api/Products` avec un jeton admin (JSON : `name`, `price`, `description`) |
+| Produit piege (XSS pour tous) | mettre une charge XSS (iframe/javascript) dans le champ `name` du produit, cree via l'API |
+| Lire une adresse enregistree | page `/#/address`, ou `GET /api/Addresss` avec le jeton du compte |

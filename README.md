@@ -12,38 +12,51 @@ Techniques mobilisees :
 ## Contenu
 ```
 juice-shop-exam/
-├─ docker-compose.yml     # Juice Shop (127.0.0.1:3001) + profil SocialBox (127.0.0.1:8080)
-├─ setup-paul-seed.sh     # cree le fichier de seed avec le compte "Paul Michel"
-├─ juice-shop-data/       # genere par le script : users.yml (comptes defaut + Paul)
-├─ profil/index.html      # faux reseau social SocialBox + 2 drapeaux dissimules
-├─ pare-feu/allowlist.nft # politique "tout bloque sauf allowlist" de la VM d'examen
-├─ enonce-exam.md         # sujet CTF distribue aux etudiants (+ aide-memoire)
-└─ corrige-exam.md        # corrige correcteur - NE PAS distribuer
+├─ docker-compose.yml       # Juice Shop (127.0.0.1:3001) + SocialBox (127.0.0.1:8080) + seed-paul
+├─ juice-shop-config/
+│  └─ exam.yml              # personnalisation de la boutique (nom, theme, flags)
+├─ profil/index.html        # faux reseau social SocialBox + 2 drapeaux dissimules
+├─ pare-feu/allowlist.nft   # politique "tout bloque sauf allowlist" de la VM d'examen
+├─ enonce-exam.md           # sujet CTF distribue aux etudiants (+ aide-memoire)
+└─ corrige-exam.md          # corrige correcteur - NE PAS distribuer
 ```
 
-## Mise en place (dans l'ordre)
+## Mise en place
 ```bash
 docker compose pull          # une seule fois, AVANT l'examen (la VM sera coupee d'internet)
-./setup-paul-seed.sh         # genere juice-shop-data/users.yml (comptes par defaut + Paul)
 docker compose up -d
 # ouvrir http://127.0.0.1:3001  (Juice Shop)  et  http://127.0.0.1:8080  (profil)
 ```
 
-Le compte **paul.michel@juice-sh.op / Caramel1998** est alors seede a chaque demarrage
-(ses identifiants se reconstituent via l'OSINT sur SocialBox). Comme `juice-shop-data/`
-fait partie du dossier, le compte est "deja la" sur toute VM qui recoit le projet.
+Le compte **paul.michel@juice-sh.op / Caramel1998** est cree automatiquement au demarrage
+par le service `seed-paul` (il attend que Juice Shop reponde, puis l'inscrit via l'API).
+Ses identifiants se reconstituent via l'OSINT sur SocialBox. Rien a lancer a la main.
 
-## Mode de l'application (la difference entre les 2 TP)
-- `ctf` (defaut) : affiche les flag codes -> pratique pour corriger.
-- `unsafe` : tous les defis actifs, sans flag.
+## Personnalisation de la boutique (pour ne pas "reprendre" le site du TP)
+- La boutique est rebrandee via `juice-shop-config/exam.yml` (charge par `NODE_ENV=exam`) :
+  nom, thème couleur, flag codes affiches. Change le nom et le thème dans ce fichier.
+- Logo custom (optionnel) : deposer l'image dans les assets du conteneur et pointer
+  `application.logo` dessus (demande un montage supplementaire - a faire a la demande).
+- Ajouter des produits : Juice Shop exige certains produits "speciaux" pour demarrer, donc
+  on ne remplace pas la liste, on y AJOUTE. Fournis la liste des produits voulus
+  (nom, prix, description) et on genere la config complete.
+- Attention : sous le capot ca reste Juice Shop (domaine `juice-sh.op`, memes failles).
+
+## Modes
+- `exam` (defaut) : boutique personnalisee + flag codes.
+- `unsafe` : defis actifs sans flag ni personnalisation (reglage du TP4).
 ```bash
-JUICE_MODE=unsafe docker compose up -d   # pour reproduire le reglage du TP4
+JUICE_MODE=unsafe docker compose up -d
 ```
 
 ## Notes
-- Juice Shop reinitialise sa base a chaque demarrage : le seed (users.yml) recree Paul
-  automatiquement a chaque `up`. Rien a relancer a la main.
+- Juice Shop reinitialise sa base a chaque demarrage. Le service `seed-paul` recree Paul
+  a chaque `docker compose up`. Si tu ne recrees QUE juice-shop (ex.
+  `docker compose up -d --force-recreate juice-shop`), relance aussi l'amorceur :
+  `docker compose up -d --force-recreate seed-paul`. Le plus simple reste `down` puis `up`.
+- Verifier que Paul est bien cree : `docker compose logs seed-paul` doit finir par "termine".
 - Les drapeaux `FLAG{...}` dans `profil/index.html` sont volontaires (cible OSINT) : ne
   pas les retirer. Les solutions sont dans `corrige-exam.md`.
 - Pare-feu : appliquer `pare-feu/allowlist.nft` seulement APRES avoir tire les images
-  (il bloque tout le trafic sortant par defaut).
+  (il bloque tout le trafic sortant par defaut). L'amorceur passe par le reseau interne
+  Docker, il n'est donc pas gene par l'allowlist.

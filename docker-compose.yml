@@ -1,12 +1,10 @@
 # ============================================================
 #  CTF d'examen - OWASP Juice Shop (TP4 + TP5)
 #  + faux reseau social "SocialBox" (recon OSINT)
+#  + seed-paul : cree automatiquement le compte "Paul Michel"
 #
 #  Tout tourne en local, sans acces internet.
 #  Pre-tirer les images AVANT l'examen :  docker compose pull
-#
-#  IMPORTANT : lancer ./setup-paul-seed.sh UNE FOIS avant le premier
-#  "up" (il genere juice-shop-data/users.yml, monte ci-dessous).
 #
 #  Lancer :    docker compose up -d
 #  Arreter :   docker compose down
@@ -19,11 +17,12 @@ services:
     image: bkimminich/juice-shop:v20.3.0   # version epinglee = celle deja en cache dans la VM
     container_name: juice-shop
     environment:
-      # ctf (defaut) -> affiche les flag codes ; unsafe -> defis actifs sans flag
-      - NODE_ENV=${JUICE_MODE:-ctf}
+      # exam (defaut) -> boutique personnalisee (nom/theme) + flag codes affiches
+      # unsafe -> defis actifs sans flag ni personnalisation (reglage du TP4)
+      - NODE_ENV=${JUICE_MODE:-exam}
     volumes:
-      # seed des comptes : contient les comptes par defaut + le compte "Paul Michel"
-      - ./juice-shop-data/users.yml:/juice-shop/data/static/users.yml:ro
+      # config de personnalisation (nom, theme, flags...) ; herite du reste via default.yml
+      - ./juice-shop-config/exam.yml:/juice-shop/config/exam.yml:ro
     ports:
       - "127.0.0.1:3001:3000"
     networks:
@@ -41,6 +40,39 @@ services:
     networks:
       - exam-net
     restart: unless-stopped
+
+  # --- Amorceur : inscrit "Paul Michel" via l'API de Juice Shop ---
+  # Identifiants reconstituables via l'OSINT sur SocialBox.
+  # S'execute une fois au demarrage, attend que Juice Shop reponde, puis cree le compte.
+  # (reutilise l'image nginx:alpine deja presente -> rien de plus a tirer)
+  seed-paul:
+    image: nginx:1.27-alpine
+    container_name: seed-paul
+    depends_on:
+      - juice-shop
+    networks:
+      - exam-net
+    restart: "no"
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        echo "[seed-paul] attente de Juice Shop..."
+        until wget -q -O- http://juice-shop:3000/rest/admin/application-version >/dev/null 2>&1; do sleep 2; done
+        echo "[seed-paul] creation du compte Paul Michel..."
+        wget -q -O- --header='Content-Type: application/json' \
+          --post-data='{"email":"paul.michel@juice-sh.op","password":"Caramel1998","passwordRepeat":"Caramel1998","securityQuestion":{"id":2},"securityAnswer":"Caramel"}' \
+          http://juice-shop:3000/api/Users >/dev/null 2>&1 || true
+        echo "[seed-paul] connexion de Paul pour recuperer un jeton..."
+        TOKEN=$(wget -q -O- --header='Content-Type: application/json' \
+          --post-data='{"email":"paul.michel@juice-sh.op","password":"Caramel1998"}' \
+          http://juice-shop:3000/rest/user/login | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+        if [ -n "$TOKEN" ]; then
+          echo "[seed-paul] enregistrement de l'adresse de Paul..."
+          wget -q -O- --header='Content-Type: application/json' --header="Authorization: Bearer $TOKEN" \
+            --post-data='{"fullName":"Paul Michel","mobileNr":"0470112233","zipCode":"4000","streetAddress":"Rue Paradis 42","city":"Liege","state":"Liege","country":"Belgique"}' \
+            http://juice-shop:3000/api/Addresss >/dev/null 2>&1 || true
+        fi
+        echo "[seed-paul] termine (paul.michel@juice-sh.op / Caramel1998 + adresse)"
 
 networks:
   exam-net:

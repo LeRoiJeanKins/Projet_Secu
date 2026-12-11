@@ -1,0 +1,35 @@
+# ============================================================
+#  Personnalisation de la boutique pour l'examen.
+#  Chargee via NODE_ENV=exam (montee dans config/exam.yml).
+#  On ne redefinit que quelques cles : tout le reste herite de
+#  default.yml (donc les produits "speciaux" requis restent la).
+# ============================================================
+application:
+  name: 'Vitaboost'                 # <-- NOM de la boutique (change-le ici)
+  showVersionNumber: false
+  showGitHubLinks: false
+  theme: 'bluegray-theme'           # thème couleur (autres: blue-theme, deepspace-theme, juicy-theme...)
+  # logo: 'VitaboostLogo.png'       # optionnel - voir README (fichier a fournir dans les assets)
+
+challenges:
+  showHints: true                   # laisse les indices "cote defi" ; mets false pour durcir
+
+ctf:
+  showFlagsInNotifications: true    # affiche les flag codes (equivaut au mode ctf)
+
+hackingInstructor:
+  isEnabled: false                  # coupe le tuto interactif pendant l'examen
+
+# --- Pour AJOUTER des produits -------------------------------
+# On ne peut pas juste coller une petite liste ici : si la cle "products"
+# est presente, elle REMPLACE la liste par defaut, et Juice Shop refuse de
+# demarrer s'il manque les produits speciaux. Il faut donc partir de la liste
+# complete d'origine et y ajouter les notres. Le script setup-produits.sh
+# (voir README) le fait automatiquement. Exemple d'un produit a ajouter :
+#
+# products:
+#   - ...(toute la liste par defaut)...
+#   - name: 'Jus Vitaboost Edition Limitee'
+#     price: 9.99
+#     description: 'Notre nouveau jus signature.'
+#     image: 'fruit_press.jpg'
