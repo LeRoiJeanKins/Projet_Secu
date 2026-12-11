@@ -1,0 +1,46 @@
+#!/usr/sbin/nft -f
+# ============================================================
+#  Pare-feu de la VM d'examen — politique "allowlist"
+#  Tout est bloqué par défaut ; seules les destinations
+#  listées ci-dessous traversent le pare-feu.
+#
+#  Charger :   sudo nft -f allowlist.nft
+#  Vérifier :  sudo nft list ruleset
+# ============================================================
+
+flush ruleset
+
+table inet exam {
+
+    # ---- Trafic ENTRANT vers la VM --------------------------
+    chain input {
+        type filter hook input priority 0; policy drop;
+
+        iif "lo" accept                       # boucle locale
+        ct state established,related accept    # réponses aux connexions sorties
+        # (optionnel) ssh d'administration depuis l'hôte :
+        # tcp dport 22 accept
+    }
+
+    # ---- Trafic SORTANT de la VM ----------------------------
+    chain output {
+        type filter hook output priority 0; policy drop;
+
+        oif "lo" accept                       # accès à Juice Shop (127.0.0.1:3000) et au profil (127.0.0.1:8080)
+        ct state established,related accept
+
+        # DNS nécessaire pour résoudre les sites autorisés
+        udp dport 53 accept
+        tcp dport 53 accept
+
+        # ---- LISTE BLANCHE DES SITES AUTORISÉS --------------
+        # À COMPLÉTER PAR L'ÉTUDIANT (Partie B de l'examen).
+        # Exemple : autoriser UNIQUEMENT le serveur de rendu de l'examen.
+        #   ip daddr 10.0.0.10 tcp dport 443 accept   # serveur-examen.local
+        # Tout le reste (google.com, github.com, ...) sera DROP par défaut.
+    }
+
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+    }
+}
