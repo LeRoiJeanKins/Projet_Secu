@@ -36,7 +36,7 @@ Comme en TP : réussir une attaque n'est que le début. On attend **une preuve**
 
 ## Partie 1 — Injection (TP4) 
 
-**Q1.1 — Connexion admin sans mot de passe (SQLi) — /3**
+**Q1.1 — Connexion admin sans mot de passe (SQLi) **
 Connectez-vous sur le compte **administrateur** sans connaître son mot de passe.
 Fournissez la valeur injectée dans le champ email, la capture Burp de la requête
 modifiée et de la réponse, et **expliquez en une phrase** pourquoi l'application a
@@ -59,7 +59,7 @@ CSP ou cookie `HttpOnly`).
 
 ## Partie 2 — Contrôle d'accès (TP5) 
 
-**Q2.1 — Voir le panier d'un autre (IDOR) — /2**
+**Q2.1 — Voir le panier d'un autre (IDOR) **
 Expliquez comment, en modifiant l'identifiant de panier (`bid`) côté client, on
 accède au panier d'un autre utilisateur. Quel contrôle manquait **côté serveur** ?
 Comment s'appelle ce type de faille ?
