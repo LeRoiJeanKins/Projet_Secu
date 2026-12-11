@@ -71,11 +71,6 @@ Ces objectifs supposent un acces administrateur (Niveau 3). Marche a suivre :
 
 Objectifs :
 
-- **Produit piege (XSS pour tous).** Creez un produit dont le `name` contient une charge
-  qui s'execute a l'affichage de sa fiche, par exemple :
-  ```
-  <iframe src="javascript:alert(`xss`)">
-  ```
   La fiche du produit executera alors ce code chez **tout** visiteur qui l'ouvre
   (le filtrage est cote interface uniquement : en passant par l'API, on le contourne).
 - **Produit au prix negatif.** Reutilisez la meme requete `POST /api/Products` en mettant
