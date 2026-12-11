@@ -73,9 +73,14 @@ Objectifs :
 
   La fiche du produit executera alors ce code chez **tout** visiteur qui l'ouvre
   (le filtrage est cote interface uniquement : en passant par l'API, on le contourne).
-- **Produit au prix negatif.** Reutilisez la meme requete `POST /api/Products` en mettant
+- **Produit au prix negatif.** Utilisez une requete `POST /api/Products` en mettant
   un `price` negatif (ex. `-50`) : l'API ne verifie pas la coherence du prix.
 
+  ```bash
+  curl -X POST <URL_PRODUITS>\
+    -H 'Content-Type: application/json' -H 'Authorization: Bearer <JETON_ADMIN>' \
+    --data-binary '{<A_COMPLETER_AVEC_LES_INFOS_(NAME_PRICE_DESCRIPTION)>}'
+  ```
 ---
 
 ## Annexe - Aide-memoire (rien n'est a connaitre par coeur)
