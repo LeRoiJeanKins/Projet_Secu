@@ -4,6 +4,7 @@ CTF d'examen (2 h, sans internet). Point de départ : le faux réseau social **S
 (profil fictif de Paul Michel) → recon OSINT → attaque de la boutique **Juice Shop**.
 Format capture-the-flag : on collecte des drapeaux, pas de points par question, pas de QCM.
 Techniques mobilisées :
+- **TP1 — OSINT** (Recherche d'informations)
 - **TP4 — Injection** (SQLi login bypass, UNION, XSS, crack MD5)
 - **TP5 — Contrôle d'accès** (IDOR, brute force admin, mass assignment, logique métier, JWT)
 
