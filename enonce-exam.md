@@ -28,7 +28,6 @@ Comme en TP : réussir une attaque n'est que le début. On attend **une preuve**
 **Sites web autorisés à traverser le pare-feu** (tout le reste est bloqué par défaut) :
 
 * `127.0.0.1:3001` — la boutique Juice Shop
-* `127.0.0.1:8080` — le profil SocialBox
 * *(aucune destination externe : la VM est coupée d'internet)*
 
 **Démarrage :** `docker compose up -d`, puis ouvrez `http://127.0.0.1:3001`.
