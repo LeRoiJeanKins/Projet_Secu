@@ -10,10 +10,6 @@ Comme en TP : réussir une attaque n'est que le début. On attend **une preuve**
 (capture de la requête/valeur modifiée + résultat) **et une explication**
 (mécanisme + défense côté développeur). Les payloads par cœur ne sont pas notés.
 
-> \*\*Rappel légal.\*\* Ces techniques ne sont autorisées que sur l'application fournie,
-> dans votre VM. Les rejouer sur un vrai site, un vrai compte ou une vraie personne
-> est une infraction pénale (art. 550bis, 314bis, 550ter).
-
 \---
 
 ## Environnement fourni (à lire en premier)
@@ -59,10 +55,6 @@ votre propre page) d'une **XSS stockée** (s'exécute chez un autre utilisateur)
 Dites, pour la stockée : *qui* envoie le code, *qui* l'exécute, *où*, et pourquoi
 le stockage change l'ampleur. Donnez la défense (encodage en sortie + un appui :
 CSP ou cookie `HttpOnly`).
-
-> \*\*Bonus (+1) — Du hash au mot de passe.\*\* Les mots de passe sont stockés en MD5
-> \*\*non salé\*\*. Retrouvez un mot de passe en clair à partir de son hash, dites
-> pourquoi c'est rapide, et quelle est la bonne pratique de stockage.
 
 \---
 
