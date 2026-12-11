@@ -19,7 +19,6 @@ Comme en TP : réussir une attaque n'est que le début. On attend **une preuve**
 |Composant|Image / outil|Rôle|
 |-|-|-|
 |Cible web|`bkimminich/juice-shop`|boutique volontairement vulnérable (`127.0.0.1:3001`)|
-|Faux réseau social|`nginx:1.27-alpine`|page statique « SocialBox » (`127.0.0.1:8080`)|
 |Proxy d'interception|Burp Suite|intercepter / rejouer les requêtes HTTP|
 |Fuzzing / brute force|`ffuf` + wordlist `rockyou`|automatiser les tentatives de connexion|
 |Injection SQL|`sqlmap`|confirmer/automatiser une SQLi|
