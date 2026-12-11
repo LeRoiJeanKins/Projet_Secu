@@ -6,8 +6,8 @@ CTF d'examen (2 h, sans internet). Point de depart : le faux reseau social **Soc
 drapeaux, pas de points par question, pas de QCM.
 
 Techniques mobilisees :
-- **TP4 - Injection** (SQLi login bypass, UNION, XSS, crack MD5)
-- **TP5 - Controle d'acces** (IDOR, brute force admin, mass assignment, logique metier, JWT)
+- **TP4 - Injection** (SQLi login bypass, XSS via l'API produit)
+- **TP5 - Controle d'acces** (brute force admin, mass assignment, logique metier / prix et total negatifs)
 
 ## Contenu
 ```

@@ -3,8 +3,8 @@
 *Document correcteur - NE PAS distribuer aux etudiants.*
 
 On note le nombre de drapeaux captures. Pas de bareme par question. Grille indicative :
-Niveau 1-2 = recon + acces initial, Niveaux 3-5 = coeur (injection + controle d'acces),
-Niveau 6 = plus difficile / bonus.
+Niveaux 1-2 = recon + acces initial, Niveau 3 = elevation, Niveau 4 = controle d'acces,
+Niveau 5 = abus des droits admin (plus difficile).
 
 ## Niveau 1 - Reconnaissance (SocialBox)
 
@@ -59,36 +59,14 @@ Deux chemins acceptes (flag code "Login Admin") :
   La tentative qui renvoie 200 donne le mot de passe. Defense : politique de mot de
   passe, rate limiting, MFA, pas de compte par defaut.
 
-## Niveau 4 - Base de donnees
+## Niveau 4 - Controle d'acces
 
-- **UNION.** Sur la recherche produit : provoquer une erreur, trouver le nombre de
-  colonnes (`ORDER BY` / ajustement du `UNION SELECT`), puis exfiltrer (ex. table Users).
-  `sqlmap` confirme. Defense : requete parametree + messages d'erreur avares.
-- **Crack MD5.** Mots de passe en MD5 non sale => dictionnaire / rainbow table en
-  quelques secondes (`john`/`hashcat` + `rockyou`). Defense : hash lent et sale
-  (bcrypt/argon2), sel unique par compte.
-
-## Niveau 5 - Controle d'acces
-
-- **IDOR panier.** DevTools -> Session Storage -> `bid` ; +/-1 => panier d'un autre.
-  Defense : verifier cote serveur, a chaque requete, que l'objet appartient a l'utilisateur.
-- **Mass assignment.** `POST /api/Users` : ajouter `"role":"admin"` dans le JSON.
-  Defense : liste blanche des champs acceptes ; `role` fixe cote serveur.
+- **Mass assignment.** `POST /api/Users` : ajouter `"role":"admin"` dans le JSON
+  d'inscription. Defense : liste blanche des champs acceptes ; `role` fixe cote serveur.
 - **Total negatif.** `POST /api/BasketItems` intercepte -> quantite `-100` ; commande a
   total negatif. Defense : valider la regle metier cote serveur (quantite > 0, total >= 0).
-- **JWT forge.** Decoder le JWT (base64), changer l'identite, `alg:none` pour neutraliser
-  la signature. Defense : signer et verifier la signature cote serveur, rejeter `alg:none`,
-  aucun secret dans le jeton.
 
-## Niveau 6 - XSS stockee (+ BeEF bonus)
-
-- Compte de test dont un champ (ex. email) contient une XSS stockee ; elle se declenche
-  quand l'admin ouvre `/#/administration`. Emetteur = attaquant ; executeur = victime ;
-  lieu = son navigateur ; le stockage touche tous ceux qui consultent la donnee.
-  Defense : encodage en sortie selon le contexte + CSP + cookies `HttpOnly`.
-- BeEF : la meme XSS charge un hook => l'attaquant pilote le navigateur de la victime.
-
-## Niveau 7 - Abus des droits admin (produits)
+## Niveau 5 - Abus des droits admin (produits)
 
 Prerequis : jeton administrateur (Niveau 3). Recuperer le jeton admin dans la requete de
 login (Burp), puis l'utiliser dans l'en-tete `Authorization: Bearer <jeton>`.

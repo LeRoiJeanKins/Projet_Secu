@@ -53,30 +53,33 @@ sera servi tout cru.
 - Obtenez un acces **administrateur** (par injection sur le formulaire de connexion,
   ou en exploitant un mot de passe faible et l'absence de limite de tentatives).
 
-## Niveau 4 - Base de donnees
+## Niveau 4 - Controle d'acces
 
-- Faites remonter des donnees que la boutique n'affiche pas.
-- Retrouvez un mot de passe en clair a partir de son hash.
-
-## Niveau 5 - Controle d'acces
-
-- Accedez au panier d'un autre client.
-- Creez-vous un compte administrateur.
+- Creez-vous un compte administrateur (un champ de trop a l'inscription suffit).
 - Passez une commande a total negatif.
-- Modifiez votre jeton de session pour changer d'identite.
 
-## Niveau 6 - Chez la victime
+## Niveau 5 - Abus des droits admin (produits)
 
-- Faites executer votre code chez l'administrateur (XSS stockee via un champ enregistre).
-- Bonus binome : pilotez le navigateur de la victime (BeEF).
+Ces objectifs supposent un acces administrateur (Niveau 3). Marche a suivre :
 
-## Niveau 7 - Abus des droits admin (produits)
+1. **Recuperez le jeton de l'administrateur.** Connecte en admin, ouvrez les DevTools
+   (onglet Reseau) ou Burp, et copiez l'en-tete `Authorization: Bearer ...` d'une
+   requete. Le jeton est aussi dans le Session Storage (cle `token`).
+2. **Travaillez directement sur l'API** (Burp Repeater ou `curl`), car le formulaire de
+   l'interface filtre les entrees. Les produits se creent via `POST /api/Products`, avec
+   l'en-tete `Authorization: Bearer <jeton>` et un corps JSON (`name`, `price`, `description`).
 
-Ces objectifs supposent un acces administrateur (Niveau 3).
+Objectifs :
 
-- Creez un **produit piege** dont la fiche execute du code chez **tous** les visiteurs
-  qui la consultent (XSS via l'API de creation de produit, sans passer par l'interface).
-- Creez un **produit au prix negatif** (l'API ne verifie pas la coherence du prix).
+- **Produit piege (XSS pour tous).** Creez un produit dont le `name` contient une charge
+  qui s'execute a l'affichage de sa fiche, par exemple :
+  ```
+  <iframe src="javascript:alert(`xss`)">
+  ```
+  La fiche du produit executera alors ce code chez **tout** visiteur qui l'ouvre
+  (le filtrage est cote interface uniquement : en passant par l'API, on le contourne).
+- **Produit au prix negatif.** Reutilisez la meme requete `POST /api/Products` en mettant
+  un `price` negatif (ex. `-50`) : l'API ne verifie pas la coherence du prix.
 
 ---
 
@@ -86,27 +89,22 @@ Vous pouvez vous y referer librement : l'examen teste ce que vous savez faire, p
 syntaxe recitee. A vous de choisir les bonnes cibles et valeurs (les `<...>` sont a
 completer).
 
-**Outils (Kali) :** Burp Suite (Proxy/Repeater), `ffuf`, `sqlmap`, `john`/`hashcat`,
-DevTools du navigateur. Wordlist : `/usr/share/wordlists/rockyou.txt`
-(decompresser au besoin : `gunzip -k rockyou.txt.gz`).
+**Outils (Kali) :** Burp Suite (Proxy/Repeater), `ffuf`, `curl`, DevTools du navigateur.
+Wordlist : `/usr/share/wordlists/rockyou.txt` (decompresser au besoin :
+`gunzip -k rockyou.txt.gz`).
 
 **Reperes Juice Shop :** connexion `POST /rest/user/login` - inscription
-`POST /api/Users` - panier `POST /api/BasketItems` - pages `/#/score-board`,
-`/#/administration`.
+`POST /api/Users` - panier `POST /api/BasketItems` - produits `POST /api/Products`
+- adresses `GET /api/Addresss` - pages `/#/score-board`, `/#/administration`, `/#/address`.
 
 | Pour... | Piste |
 |---|---|
 | Lire une note encodee | reconnaitre du base64 et le decoder (`base64 -d`, ou CyberChef hors ligne) |
 | Injection SQL (login) | la saisie du champ email part dans la requete : une condition toujours vraie + un commentaire `--` |
-| Nombre de colonnes (UNION) | `... ORDER BY <n>` jusqu'a l'erreur, puis `UNION SELECT ...` |
-| Confirmer une SQLi | `sqlmap -u '<url>' -p <parametre>` |
 | Brute force connexion | `ffuf -w <wordlist> -X POST -u http://127.0.0.1:3001/rest/user/login -H 'Content-Type: application/json' -d '{"email":"<cible>","password":"FUZZ"}' -mc 200 -fr 'Invalid email or password'` |
-| Casser un hash MD5 | `john --format=raw-md5 --wordlist=<wordlist> <fichier_hash>` |
-| Panier d'un autre (IDOR) | DevTools -> Session Storage -> valeur `bid` |
-| Compte admin fabrique | ajouter un champ `"role":"<...>"` dans le JSON d'inscription |
-| Commande a total negatif | intercepter la requete du panier et mettre une quantite `<...>` |
-| Forger un JWT | decoder le jeton (base64), modifier l'identite, neutraliser la signature (`alg:none`) - ex. JWT Editor de Burp |
-| XSS stockee | placer une charge `<script>...</script>` dans un champ enregistre (ex. email), declenchee cote admin |
-| Creer un produit (admin) | `POST /api/Products` avec un jeton admin (JSON : `name`, `price`, `description`) |
-| Produit piege (XSS pour tous) | mettre une charge XSS (iframe/javascript) dans le champ `name` du produit, cree via l'API |
 | Lire une adresse enregistree | page `/#/address`, ou `GET /api/Addresss` avec le jeton du compte |
+| Compte admin fabrique | ajouter un champ `"role":"<...>"` dans le JSON d'inscription (`POST /api/Users`) |
+| Commande a total negatif | intercepter la requete du panier (`POST /api/BasketItems`) et mettre une quantite `<...>` |
+| Recuperer le jeton admin | connecte en admin : en-tete `Authorization: Bearer ...` (Burp/DevTools) ou Session Storage, cle `token` |
+| Creer un produit (admin) | `POST /api/Products` avec `Authorization: Bearer <jeton>` (JSON : `name`, `price`, `description`) |
+| Produit piege (XSS pour tous) | mettre une charge XSS (iframe/javascript) dans le champ `name` du produit, via l'API |
