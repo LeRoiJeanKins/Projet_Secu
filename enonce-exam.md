@@ -105,4 +105,3 @@ Wordlist : `/usr/share/wordlists/rockyou.txt` (decompresser au besoin :
 | Commande a total negatif | intercepter la requete du panier (`POST /api/BasketItems`) et mettre une quantite `<...>` |
 | Recuperer le jeton admin | connecte en admin : en-tete `Authorization: Bearer ...` (Burp/DevTools) ou Session Storage, cle `token` |
 | Creer un produit (admin) | `POST /api/Products` avec `Authorization: Bearer <jeton>` (JSON : `name`, `price`, `description`) |
-| Produit piege (XSS pour tous) | mettre une charge XSS (iframe/javascript) dans le champ `name` du produit, via l'API |
