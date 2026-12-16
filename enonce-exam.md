@@ -71,9 +71,7 @@ Ces objectifs supposent un acces administrateur (Niveau 3). Marche a suivre :
 
 Objectifs :
 
-  La fiche du produit executera alors ce code chez **tout** visiteur qui l'ouvre
-  (le filtrage est cote interface uniquement : en passant par l'API, on le contourne).
-- **Produit au prix negatif.** Utilisez une requete `POST /api/Products` en mettant
+ **Produit au prix negatif.** Utilisez une requete `POST /api/Products` en mettant
   un `price` negatif (ex. `-50`) : l'API ne verifie pas la coherence du prix.
 
   ```bash
